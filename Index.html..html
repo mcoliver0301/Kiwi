@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kiwi">
+<meta name="theme-color" content="#0f172a">
+<title>Kiwi Barber</title>
+<link rel="apple-touch-icon" id="touchIcon">
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--line:#334155;--txt:#f1f5f9;--mut:#94a3b8;--acc:#a3e635;--ok:#22c55e;--bad:#ef4444;--blue:#3b82f6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;background:var(--bg);color:var(--txt);padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+header{padding:14px 16px 6px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px;margin:0}
+h2{font-size:17px;margin:18px 16px 8px}
+.view{display:none}.view.on{display:block}
+button{font:inherit;border:0;border-radius:10px;cursor:pointer}
+.btn{background:var(--acc);color:#111;font-weight:600;padding:12px 16px}
+.btn.sec{background:var(--card);color:var(--txt);border:1px solid var(--line)}
+.btn.full{width:calc(100% - 32px);margin:8px 16px}
+.mnav{display:flex;align-items:center;justify-content:space-between;padding:4px 16px}
+.mnav button{background:var(--card);color:var(--txt);width:40px;height:36px;font-size:18px}
+.mnav b{font-size:17px;text-transform:capitalize}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px 12px}
+.dow{text-align:center;font-size:12px;color:var(--mut)}
+.day{aspect-ratio:1;background:var(--card);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;position:relative;border:2px solid transparent}
+.day.out{opacity:.25}
+.day.today{color:var(--acc);font-weight:700}
+.day.sel{border-color:var(--acc)}
+.dots{display:flex;gap:2px;margin-top:3px;height:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.dots i.d{background:var(--bad)}.dots i.p{background:var(--ok)}
+.list{padding:0 16px}
+.cita{background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cli{font-weight:600;font-size:16px}
+.hora{color:var(--mut);font-size:14px}
+.precio{font-weight:700;color:var(--acc)}
+.chips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.chip{padding:7px 11px;font-size:13px;background:#0b1220;color:var(--mut);border:1px solid var(--line)}
+.chip.ok{background:rgba(34,197,94,.15);color:var(--ok);border-color:var(--ok)}
+.chip.bad{background:rgba(239,68,68,.15);color:var(--bad);border-color:var(--bad)}
+.empty{color:var(--mut);text-align:center;padding:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px}
+.stat{background:var(--card);border-radius:12px;padding:14px}
+.stat small{color:var(--mut);display:block;font-size:12px}
+.stat b{font-size:22px}
+.bar{height:8px;background:#0b1220;border-radius:4px;overflow:hidden;margin-top:6px}
+.bar span{display:block;height:100%;background:var(--acc)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0b1220;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;color:var(--mut);padding:10px 0 8px;font-size:11px;border-radius:0}
+nav.tabs button span{display:block;font-size:20px}
+nav.tabs button.on{color:var(--acc)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:9}
+.modal.on{display:flex}
+.sheet{background:var(--bg);width:100%;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px;font-family:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:11px;background:var(--card);color:var(--mut);border:1px solid var(--line)}
+.seg button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600}
+.pr{display:flex;gap:6px;margin-top:6px}.pr button{flex:1;padding:8px;background:var(--card);color:var(--txt);border:1px solid var(--line)}
+.del{background:none;color:var(--bad);width:100%;padding:12px;margin-top:6px}
+.debt{background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px}
+.debt small{color:var(--mut)}
+.note{color:var(--mut);font-size:13px;padding:0 16px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<header><div><h1 id="title">🥝 Kiwi Barber</h1><div id="saludo" class="hora"></div></div><span id="hdrInfo" class="hora" style="text-align:right"></span></header>
+
+<!-- CALENDARIO -->
+<section class="view on" id="v-cal">
+  <div class="mnav"><button onclick="mover(-1)">‹</button><b id="mes"></b><button onclick="mover(1)">›</button></div>
+  <div class="grid" id="grid"></div>
+  <div class="row" style="padding:6px 16px"><b id="diaSel"></b><button class="btn" onclick="abrir()">+ Cita</button></div>
+  <div class="list" id="lista"></div>
+</section>
+
+<!-- DEUDAS -->
+<section class="view" id="v-deu">
+  <h2>Lo que te deben</h2>
+  <div class="list" id="deudas"></div>
+</section>
+
+<!-- RESUMEN -->
+<section class="view" id="v-res">
+  <div class="mnav"><button onclick="mover(-1)">‹</button><b id="mes2"></b><button onclick="mover(1)">›</button></div>
+  <div class="stats" id="stats"></div>
+  <h2>Por semana (cobrado)</h2>
+  <div class="list" id="semanas"></div>
+  <h2>Mejores clientes del mes</h2>
+  <div class="list" id="topCli"></div>
+</section>
+
+<!-- AJUSTES -->
+<section class="view" id="v-aju">
+  <h2>Precio por defecto</h2>
+  <div class="list"><input type="number" id="precioDef" inputmode="decimal" onchange="guardarPrecio()"></div>
+  <h2>Copia de seguridad</h2>
+  <p class="note">Los datos se guardan solo en este iPhone. Haz una copia de vez en cuando y guárdala en Archivos o mándatela por WhatsApp.</p>
+  <button class="btn full" onclick="exportar()">Exportar copia</button>
+  <button class="btn sec full" onclick="document.getElementById('imp').click()">Importar copia</button>
+  <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importar(event)">
+</section>
+
+<nav class="tabs">
+  <button class="on" data-v="cal"><span>📅</span>Calendario</button>
+  <button data-v="deu"><span>💸</span>Deudas</button>
+  <button data-v="res"><span>📊</span>Resumen</button>
+  <button data-v="aju"><span>⚙️</span>Ajustes</button>
+</nav>
+
+<!-- FORMULARIO -->
+<div class="modal" id="modal" onclick="if(event.target===this)cerrar()">
+  <div class="sheet">
+    <div class="row"><b id="fTit">Nueva cita</b><button class="btn sec" onclick="cerrar()">Cerrar</button></div>
+    <label>Cliente</label>
+    <input id="fCli" list="clientes" placeholder="Nombre" autocomplete="off">
+    <datalist id="clientes"></datalist>
+    <div class="two">
+      <div><label>Día</label><input type="date" id="fFecha"></div>
+      <div><label>Hora</label><input type="time" id="fHora"></div>
+    </div>
+    <label>Precio (€)</label>
+    <input type="number" id="fPrecio" inputmode="decimal" step="0.5">
+    <div class="pr" id="rapidos"></div>
+    <label>¿Ha venido?</label>
+    <div class="seg" id="fAsis">
+      <button data-a="null">Pendiente</button><button data-a="true">Vino</button><button data-a="false">No vino</button>
+    </div>
+    <label>Pago</label>
+    <div class="seg" id="fPago">
+      <button data-p="true">Pagado</button><button data-p="false">Lo debe</button>
+    </div>
+    <label>Nota</label>
+    <input id="fNota" placeholder="Opcional (degradado, barba…)">
+    <button class="btn full" style="margin:16px 0 0;width:100%" onclick="guardar()">Guardar</button>
+    <button class="del" id="fDel" onclick="borrar()">Borrar cita</button>
+  </div>
+</div>
+
+<script>
+const KEY='peluqueria_v1';
+let D=cargar();
+let vista=new Date(); vista.setDate(1);
+let sel=hoyStr();
+let editId=null, fA=null, fP=false;
+
+function cargar(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.citas)return d}catch(e){}return{precio:10,citas:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert('No se pudo guardar')}}
+function pad(n){return String(n).padStart(2,'0')}
+function fstr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function hoyStr(){return fstr(new Date())}
+function eur(n){return (Math.round(n*100)/100).toLocaleString('es-ES')+' €'}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function debe(c){return c.asistio===true&&!c.pagado}
+
+/* --- Calendario --- */
+function render(){
+  const nom=vista.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+  mes.textContent=nom; mes2.textContent=nom;
+  let h=['L','M','X','J','V','S','D'].map(x=>`<div class="dow">${x}</div>`).join('');
+  const ini=new Date(vista); ini.setDate(1-((vista.getDay()+6)%7));
+  for(let i=0;i<42;i++){
+    const d=new Date(ini); d.setDate(ini.getDate()+i); const s=fstr(d);
+    const cs=D.citas.filter(c=>c.fecha===s);
+    const dots=cs.slice(0,4).map(c=>`<i class="${debe(c)?'d':c.pagado&&c.asistio?'p':''}"></i>`).join('');
+    h+=`<div class="day ${d.getMonth()!==vista.getMonth()?'out':''} ${s===hoyStr()?'today':''} ${s===sel?'sel':''}" onclick="elegir('${s}')">${d.getDate()}<div class="dots">${dots}</div></div>`;
+  }
+  grid.innerHTML=h;
+  const ds=new Date(sel+'T12:00');
+  diaSel.textContent=ds.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+  const cs=D.citas.filter(c=>c.fecha===sel).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
+  lista.innerHTML=cs.length?cs.map(tarjeta).join(''):'<div class="empty">Día libre, Kiwi 😎</div>';
+  const deudaTot=D.citas.filter(debe).reduce((s,c)=>s+ +c.precio,0);
+  hdrInfo.textContent=deudaTot?'Te deben '+eur(deudaTot):'';
+  renderDeudas(); renderRes();
+}
+function tarjeta(c){
+  const a=c.asistio===true?'<button class="chip ok">✓ Vino</button>':c.asistio===false?'<button class="chip bad">✗ No vino</button>':'<button class="chip">¿Vino?</button>';
+  const p=c.pagado?'<button class="chip ok">€ Pagado</button>':(c.asistio===true?'<button class="chip bad">Lo debe</button>':'<button class="chip">Sin pagar</button>');
+  return `<div class="cita"><div class="row" onclick="abrir('${c.id}')"><div><div class="cli">${esc(c.cliente)}</div><div class="hora">${c.hora||'--:--'}${c.nota?' · '+esc(c.nota):''}</div></div><div class="precio">${eur(c.precio)}</div></div>
+  <div class="chips"><span onclick="ciclarAsis('${c.id}')">${a}</span><span onclick="togPago('${c.id}')">${p}</span></div></div>`;
+}
+function elegir(s){sel=s;render()}
+function mover(n){vista.setMonth(vista.getMonth()+n);render()}
+function ciclarAsis(id){const c=D.citas.find(x=>x.id===id);c.asistio=c.asistio===null?true:c.asistio===true?false:null;save();render()}
+function togPago(id){const c=D.citas.find(x=>x.id===id);c.pagado=!c.pagado;if(c.pagado&&c.asistio===null)c.asistio=true;save();render()}
+
+/* --- Formulario --- */
+function abrir(id){
+  editId=id||null;
+  const c=id?D.citas.find(x=>x.id===id):{cliente:'',fecha:sel,hora:'',precio:D.precio,asistio:null,pagado:false,nota:''};
+  fTit.textContent=id?'Editar cita':'Nueva cita';
+  fCli.value=c.cliente;fFecha.value=c.fecha;fHora.value=c.hora;fPrecio.value=c.precio;fNota.value=c.nota||'';
+  fA=c.asistio;fP=c.pagado;pintarSeg();
+  fDel.style.display=id?'block':'none';
+  const nombres=[...new Set(D.citas.map(x=>x.cliente))].sort();
+  clientes.innerHTML=nombres.map(n=>`<option value="${esc(n)}">`).join('');
+  const base=+D.precio;
+  rapidos.innerHTML=[base-2,base,base+2,base+5].filter(v=>v>0).map(v=>`<button onclick="fPrecio.value=${v}">${v}€</button>`).join('');
+  modal.classList.add('on');
+}
+function cerrar(){modal.classList.remove('on')}
+function pintarSeg(){
+  fAsis.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(fA)===b.dataset.a));
+  fPago.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(fP)===b.dataset.p));
+}
+fAsis.onclick=e=>{if(e.target.dataset.a){fA=JSON.parse(e.target.dataset.a);pintarSeg()}};
+fPago.onclick=e=>{if(e.target.dataset.p){fP=e.target.dataset.p==='true';pintarSeg()}};
+function guardar(){
+  const cli=fCli.value.trim(); if(!cli){alert('Pon el nombre del cliente');return}
+  const precio=parseFloat(fPrecio.value); if(isNaN(precio)){alert('Precio no válido');return}
+  const datos={cliente:cli,fecha:fFecha.value||sel,hora:fHora.value,precio,asistio:fA,pagado:fP,nota:fNota.value.trim()};
+  if(editId)Object.assign(D.citas.find(x=>x.id===editId),datos);
+  else D.citas.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...datos});
+  sel=datos.fecha;const f=new Date(sel+'T12:00');vista=new Date(f.getFullYear(),f.getMonth(),1);
+  save();cerrar();render();
+}
+function borrar(){if(confirm('¿Borrar esta cita?')){D.citas=D.citas.filter(x=>x.id!==editId);save();cerrar();render()}}
+
+/* --- Deudas --- */
+function renderDeudas(){
+  const g={};D.citas.filter(debe).forEach(c=>(g[c.cliente]=g[c.cliente]||[]).push(c));
+  const ks=Object.keys(g).sort((a,b)=>sum(g[b])-sum(g[a]));
+  deudas.innerHTML=ks.length?ks.map(k=>`<div class="debt"><div class="row"><div class="cli">${esc(k)}</div><div class="precio" style="color:var(--bad)">${eur(sum(g[k]))}</div></div>
+   <small>${g[k].sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(c=>new Date(c.fecha+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' ('+eur(c.precio)+')').join(' · ')}</small>
+   <button class="btn sec" style="width:100%;margin-top:10px" onclick="saldar('${esc(k).replace(/'/g,"\\'")}')">Ha pagado todo</button></div>`).join('')
+   :'<div class="empty">Nadie te debe nada, Kiwi 👌</div>';
+}
+function sum(a){return a.reduce((s,c)=>s+ +c.precio,0)}
+function saldar(n){if(confirm('¿Marcar como pagado todo lo de '+n+'?')){D.citas.forEach(c=>{if(c.cliente===n&&debe(c))c.pagado=true});save();render()}}
+
+/* --- Resumen --- */
+function renderRes(){
+  const m=fstr(vista).slice(0,7);
+  const cs=D.citas.filter(c=>c.fecha.startsWith(m));
+  const hechos=cs.filter(c=>c.asistio===true);
+  const cobrado=sum(hechos.filter(c=>c.pagado));
+  const pend=sum(hechos.filter(c=>!c.pagado));
+  const noVino=cs.filter(c=>c.asistio===false).length;
+  stats.innerHTML=[['Cortes hechos',hechos.length],['Cobrado',eur(cobrado)],['Pendiente de cobro',eur(pend)],['No vinieron',noVino]]
+    .map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join('');
+  const sem=[0,0,0,0,0];hechos.filter(c=>c.pagado).forEach(c=>{sem[Math.min(4,Math.floor((+c.fecha.slice(8)-1)/7))]+= +c.precio});
+  const mx=Math.max(...sem,1);
+  semanas.innerHTML=sem.map((v,i)=>`<div style="margin-bottom:8px"><div class="row hora"><span>Semana ${i+1}</span><span>${eur(v)}</span></div><div class="bar"><span style="width:${v/mx*100}%"></span></div></div>`).join('');
+  const t={};hechos.forEach(c=>{t[c.cliente]=t[c.cliente]||{n:0,e:0};t[c.cliente].n++;t[c.cliente].e+= +c.precio});
+  const tk=Object.keys(t).sort((a,b)=>t[b].e-t[a].e).slice(0,5);
+  topCli.innerHTML=tk.length?tk.map(k=>`<div class="cita row"><span class="cli">${esc(k)}</span><span class="hora">${t[k].n} cortes · <b class="precio">${eur(t[k].e)}</b></span></div>`).join(''):'<div class="empty">Aún no hay cortes este mes</div>';
+}
+
+/* --- Ajustes --- */
+function guardarPrecio(){const v=parseFloat(precioDef.value);if(!isNaN(v)){D.precio=v;save()}}
+function exportar(){
+  const blob=new Blob([JSON.stringify(D)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='copia-citas-'+hoyStr()+'.json';a.click();
+}
+function importar(e){
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.citas)throw 0;if(confirm('Esto sustituye los datos actuales. ¿Seguir?')){D=d;save();render();alert('Copia importada')}}catch(x){alert('Archivo no válido')}};
+  r.readAsText(f);e.target.value='';
+}
+
+/* --- Pestañas --- */
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+  title.textContent={cal:'🥝 Kiwi Barber',deu:'💸 Deudas',res:'📊 Resumen',aju:'⚙️ Ajustes'}[b.dataset.v];
+});
+
+/* Icono para la pantalla de inicio */
+(function(){const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');
+x.fillStyle='#365314';x.fillRect(0,0,180,180);x.font='105px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🥝',90,92);x.font='48px serif';x.fillText('✂️',140,140);
+touchIcon.href=c.toDataURL('image/png')})();
+
+precioDef.value=D.precio;
+(function(){const h=new Date().getHours();const hoy=D.citas.filter(c=>c.fecha===hoyStr()).length;
+saludo.textContent=(h<14?'Buenos días':h<21?'Buenas tardes':'Buenas noches')+', Kiwi · '+(hoy?hoy+(hoy>1?' citas hoy':' cita hoy'):'hoy sin citas');})();
+render();
+</script>
+</body>
+</html>
